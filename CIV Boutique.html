@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CIV Boutique</title>
+<meta name="claude:search" content="Boutique en ligne de tee-shirts juniors CIV Boutique. Le client choisit un modèle et envoie sa commande par WhatsApp. Design coloré, adapté au téléphone.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#14231b;--soft:#eef2ee;--o:#f07a13;--g:#0b7a43;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a14;--fg:#eef4ef;--soft:#1c2a22;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a14;--fg:#eef4ef;--soft:#1c2a22;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+header{background:var(--o);color:#14231b;padding:28px 20px;border-radius:24px}
+h1{font-size:clamp(2.4rem,11vw,4.5rem);line-height:.95;margin:0 0 12px;font-weight:800}
+h2{margin:32px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.p{background:var(--soft);border:3px solid transparent;border-radius:16px;padding:12px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.p[aria-pressed=true]{border-color:var(--o)}
+.p svg{width:100%;height:110px}
+.p b{display:block}
+label{display:block;font-weight:600;margin-top:14px}
+input,select{width:100%;margin-top:4px;padding:13px;font:inherit;color:var(--fg);background:var(--soft);border:1px solid #8a9a90;border-radius:10px}
+#go{display:block;margin-top:20px;background:var(--g);color:#fff;text-align:center;padding:16px;border-radius:12px;font-weight:800;text-decoration:none}
+#err{color:var(--o);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><h1>CIV Boutique</h1>Des tee-shirts stylés pour les juniors. Choisissez, puis commandez sur WhatsApp.</header>
+<h2>Nos tee-shirts</h2>
+<div class="grid" id="grid"></div>
+<h2 id="cmd">Votre commande</h2>
+<label>Nom complet<input id="nom" autocomplete="name"></label>
+<label>Produit<select id="produit"></select></label>
+<label>Taille<select id="taille"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select></label>
+<label>Quantité<input id="qte" type="number" min="1" value="1" inputmode="numeric"></label>
+<label>Livraison (commune et quartier)<input id="liv" placeholder="Ex. : Cocody, Angré"></label>
+<label>Votre numéro<input id="tel" type="tel" autocomplete="tel" placeholder="+225 07 00 00 00 00"></label>
+<p id="total"></p>
+<a id="go" target="_blank" rel="noopener" href="https://wa.me/2250749830621">Envoyer ma commande sur WhatsApp</a>
+<p id="err" role="alert"></p>
+</main>
+<script>
+// Modifiez vos produits ici : nom, prix en FCFA, couleur
+const P=[['Tee Classic',5000,'#f07a13'],['Tee Abidjan',6000,'#0b7a43'],['Tee Éléphant',5500,'#3457a6']];
+const $=id=>document.getElementById(id),f=n=>n.toLocaleString('fr-FR')+' FCFA';
+P.forEach(([n,p,c],i)=>{
+$('produit').add(new Option(n+' · '+f(p),i));
+const b=document.createElement('button');b.className='p';b.type='button';
+b.innerHTML=`<svg viewBox="0 0 100 90" aria-hidden="true"><path fill="${c}" d="M32 8 10 20l8 20 11-5v49h42V35l11 5 8-20L68 8Q50 24 32 8Z"/></svg><b>${n}</b>${f(p)}`;
+b.onclick=()=>{$('produit').value=i;maj();$('cmd').scrollIntoView({behavior:'smooth'})};
+$('grid').append(b);
+});
+function maj(){
+const i=+$('produit').value,[n,p]=P[i],q=Math.max(1,parseInt($('qte').value)||1);
+[...$('grid').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+$('total').textContent='Total (hors livraison) : '+f(p*q);
+$('go').href='https://wa.me/2250749830621?text='+encodeURIComponent(`Bonjour CIV Boutique, je souhaite commander.
+Nom : ${$('nom').value}
+Produit : ${n}
+Taille : ${$('taille').value}
+Quantité : ${q}
+Total (hors livraison) : ${f(p*q)}
+Livraison : ${$('liv').value}
+Numéro : ${$('tel').value}`);
+$('err').textContent='';
+}
+document.querySelector('main').addEventListener('input',maj);
+$('go').onclick=e=>{
+const vide=['nom','liv','tel'].find(id=>!$(id).value.trim());
+if(vide){e.preventDefault();$('err').textContent='Remplissez votre nom, la livraison et votre numéro.';$(vide).focus();return}
+maj();
+};
+maj();
+</script>
+</body>
+</html>
